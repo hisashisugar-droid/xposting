@@ -72,16 +72,9 @@
     "guid": "e586dc8d-e8b3-4f44-820b-228f2fa72946",
     "title": "AIに丸投げする若手、どう育てる？ #294 #生成AIと人材育成",
     "pub_date": "Sun, 13 Dec 2026 21:30:00 GMT",
-    "tweet_id": "2132414868326109609"
+    "tweet_id": "2132498024522031105"
   },
   "post_history": [
-    {
-      "guid": "2b6e487a-9d1a-4ed6-a1bf-30821ec4ab2c",
-      "title": "フードデリバリー。店が増えるほど儲からない謎を解明します！ #270",
-      "pub_date": "Tue, 22 Sep 2026 21:30:00 GMT",
-      "result": "posted",
-      "tweet_id": "2102753315398246782"
-    },
     {
       "guid": "0f6dd95e-35cb-4a18-b9a3-e55077f45b60",
       "title": "なぜ今ノイズを足す？ミニマリズムの揺り戻し #271",
@@ -249,6 +242,57 @@
       "pub_date": "Sun, 13 Dec 2026 21:30:00 GMT",
       "result": "posted",
       "tweet_id": "2132414868326109609"
+    },
+    {
+      "guid": "e586dc8d-e8b3-4f44-820b-228f2fa72946",
+      "title": "AIに丸投げする若手、どう育てる？ #294 #生成AIと人材育成",
+      "pub_date": "Sun, 13 Dec 2026 21:30:00 GMT",
+      "result": "reposted",
+      "tweet_id": "2132498024522031105",
+      "previous_tweet_id": "2132414868326109609",
+      "posted_at": "2026-12-14T15:28:43.703302+00:00"
     }
-  ]
+  ],
+  "post_review": {
+    "guid": "e586dc8d-e8b3-4f44-820b-228f2fa72946",
+    "fingerprint": "a8e871d9bad9e45966342c1cebc75a8869daf18a2713e18dc8b72b9257dbfa6e",
+    "status": "approved",
+    "model": "gpt-5.4-mini",
+    "attempts": [
+      {
+        "candidate": "AIに丸投げする若手、どう育てる？\nAIに頼めば企画書は形になる。でも、自分で書けなければ、出来の良し悪しをどう判断するのか。AIに任せる前に身につけたい力と、若手の育て方を考えます。\nSpotify: https://open.spotify.com/episode/28mFakdwwVK4LEBJiZiRaX / Apple: https://podcasts.apple.com/jp/podcast/id1630515609?i=1000807313002\n\n#ニンゲン広告社",
+        "review": {
+          "checks": {
+            "natural": {
+              "passed": true,
+              "reason": "文は途中で切れておらず、「AIに頼めば企画書は形になる。でも…」から最後まで自然に読めます。"
+            },
+            "specific": {
+              "passed": true,
+              "reason": "「企画書は形になる」「自分で書けなければ、出来の良し悪しをどう判断するのか」と、概要の具体例に触れています。"
+            },
+            "listening_reason": {
+              "passed": true,
+              "reason": "AIで形は作れても、判断やディレクションのために何が要るのかという悩みが示され、続きが気になります。"
+            },
+            "faithful": {
+              "passed": true,
+              "reason": "概要にある「企画書の文章を書く」「AIに任せる前に身につけておきたいスキルと、若手の育て方を考えます」に沿っており、未記載の事実は足していません。"
+            },
+            "link_flow": {
+              "passed": true,
+              "reason": "本文で提示したAIと若手育成の話題が、そのままSpotify/Appleの聴取リンクにつながっています。"
+            }
+          },
+          "source_evidence": [
+            "企画書の文章を書く。",
+            "AIに頼る前に身につけておきたいスキルと、若手の育て方を考えます。"
+          ],
+          "listener_interest": "AIで成果物が作れる時代に、若手が自力で身につけるべき力と育て方の論点。"
+        },
+        "issues": []
+      }
+    ],
+    "text": "AIに丸投げする若手、どう育てる？\nAIに頼めば企画書は形になる。でも、自分で書けなければ、出来の良し悪しをどう判断するのか。AIに任せる前に身につけたい力と、若手の育て方を考えます。\nSpotify: https://open.spotify.com/episode/28mFakdwwVK4LEBJiZiRaX / Apple: https://podcasts.apple.com/jp/podcast/id1630515609?i=1000807313002\n\n#ニンゲン広告社"
+  }
 }
