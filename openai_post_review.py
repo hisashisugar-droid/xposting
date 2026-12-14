@@ -11,7 +11,7 @@ from urllib.request import Request, urlopen
 
 
 API_URL = "https://api.openai.com/v1/responses"
-DEFAULT_MODEL = "gpt-5-mini"
+DEFAULT_MODEL = "gpt-5.4-mini"
 MAX_REWRITES = 2
 CRITERIA = ("natural", "specific", "listening_reason", "faithful", "link_flow")
 PROMPT_PATH = Path(__file__).with_name("post_review_prompt.md")

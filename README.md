@@ -50,7 +50,7 @@ OpenAIへ送信するのは公開エピソードのタイトル・概要・投�
 Python標準ライブラリで [Responses API](https://developers.openai.com/api/docs/quickstart) を呼び、
 [Structured Outputs](https://developers.openai.com/api/docs/guides/structured-outputs) で判定JSONを受け取ります。
 リクエストは `store: false` に設定しています。
-初期モデルは [gpt-5-mini](https://developers.openai.com/api/docs/models/gpt-5-mini) です。
+初期モデルは [gpt-5.4-mini](https://developers.openai.com/api/docs/models/gpt-5.4-mini) です。
 モデルは `OPENAI_REVIEW_MODEL` で変更できます。
 
 本文生成のローカル検証（ネットワーク通信・実投稿なし）:
@@ -80,7 +80,7 @@ python3 -m unittest discover -s tests -v
 - `XGD_API_KEY` (`x.gd` で短縮URLを作る場合)
 - `ENABLE_XGD_SHORTENING=1` (`x.gd` の短縮処理を明示的に有効にする場合)
 - `OPENAI_API_KEY`（投稿前審査に必須。チャットやリポジトリに貼らない）
-- `OPENAI_REVIEW_MODEL`（任意。初期値は `gpt-5-mini`）
+- `OPENAI_REVIEW_MODEL`（任意。初期値は `gpt-5.4-mini`）
 
 XはURLを一律23文字換算するため短縮の文字数メリットはない。ドメインが見えるほうがクリックされやすい。
 
