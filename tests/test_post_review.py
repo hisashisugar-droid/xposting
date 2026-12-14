@@ -81,6 +81,8 @@ class ReviewFlowTests(unittest.TestCase):
             text = post.review_episode_post(EPISODE, compose("企画書の文章を書く。"), SPOTIFY, APPLE, {})
         self.assertEqual(text, compose(GOOD_HOOK))
         self.assertIn("280", " ".join(api.call_args_list[3].args[1]["issues"]))
+        self.assertGreater(api.call_args_list[3].args[1]["hook_character_budget"], 0)
+        self.assertIn("現在", " ".join(api.call_args_list[3].args[1]["issues"]))
 
     def test_incomplete_sentence_is_rewritten(self):
         with patch.object(

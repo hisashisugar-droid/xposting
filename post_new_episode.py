@@ -951,6 +951,7 @@ def review_episode_post(
             _compose_post_text("", title, spotify_url, apple_url)
         ) - 1,
     }
+    context["hook_character_budget"] = context["hook_weight_budget"] // 2
 
     def compose(hook: str) -> str:
         return _compose_post_text(hook, title, spotify_url, apple_url)
@@ -975,7 +976,11 @@ def review_episode_post(
             if any(word in hook for word in BANNED_WORDS):
                 issues.append("本文に煽り語が含まれています")
         if weighted_length(text) > X_WEIGHT_LIMIT:
-            issues.append("Xの重み付き文字数280を超えています")
+            issues.append(
+                f"Xの重み付き文字数280を超えています（現在{weighted_length(text)}）。"
+                f"本文は{context['hook_character_budget']}文字以内に書き直してください。"
+                "同じ文章を返さず、具体例を絞って文末まで完結させてください"
+            )
         return issues
 
     digest = post_review.fingerprint(context, draft)
