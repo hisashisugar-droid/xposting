@@ -2,6 +2,15 @@ name: Podcast X Post
 
 on:
   workflow_dispatch:
+    inputs:
+      preview_only:
+        description: "Review copy without posting to X or saving state (API usage is billed)"
+        type: boolean
+        default: true
+      force_review:
+        description: "Re-review the latest episode even if a review is cached"
+        type: boolean
+        default: false
   schedule:
     # Preserve the :13 checks and add a separate :37 opportunity each hour.
     - cron: "13 7-21 * * 1,3,5"
@@ -22,6 +31,7 @@ concurrency:
 jobs:
   post:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
 
     steps:
       - name: Check out repository
@@ -37,16 +47,22 @@ jobs:
           python-version: "3.11"
 
       - name: Run podcast post script
+        id: post_episode
         env:
           X_CONSUMER_KEY: ${{ secrets.X_CONSUMER_KEY }}
           X_CONSUMER_SECRET: ${{ secrets.X_CONSUMER_SECRET }}
           X_ACCESS_TOKEN: ${{ secrets.X_ACCESS_TOKEN }}
           X_ACCESS_TOKEN_SECRET: ${{ secrets.X_ACCESS_TOKEN_SECRET }}
           XGD_API_KEY: ${{ secrets.XGD_API_KEY }}
-          DRY_RUN: "0"
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          OPENAI_REVIEW_MODEL: ${{ vars.OPENAI_REVIEW_MODEL || 'gpt-5-mini' }}
+          FORCE_POST_REVIEW: ${{ github.event_name == 'workflow_dispatch' && inputs.force_review && '1' || '0' }}
+          DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.preview_only && '1' || '0' }}
         run: python3 -u post_new_episode.py
 
       - name: Commit updated state
+        # Save held reviews too, so later schedule checks do not repeat paid calls.
+        if: ${{ !cancelled() && (steps.post_episode.outcome == 'success' || steps.post_episode.outcome == 'failure') }}
         run: |
           if git diff --quiet -- state.json; then
             echo "No state changes to commit."

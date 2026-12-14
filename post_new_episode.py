@@ -17,6 +17,8 @@ from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 import xml.etree.ElementTree as ET
 
+import openai_post_review as post_review
+
 
 RSS_URL = "https://anchor.fm/s/9bb1c5d8/podcast/rss"
 APPLE_SHOW_PAGE_URL = "https://podcasts.apple.com/jp/podcast/%E3%83%8B%E3%83%B3%E3%82%B2%E3%83%B3%E5%BA%83%E5%91%8A%E7%A4%BE-%E4%BA%BA%E6%96%87%E7%9F%A5%E3%81%A7%E5%AD%A6%E3%81%B6%E3%83%9E%E3%83%BC%E3%82%B1%E3%83%86%E3%82%A3%E3%83%B3%E3%82%B0/id1630515609"
@@ -43,6 +45,9 @@ HASHTAG = "#ニンゲン広告社"
 _TITLE_TRIM = r"^[\s｜|/／・:：\-–—〜~]+|[\s｜|/／・:：\-–—〜~]+$"
 _HOOK_NUMBER = re.compile(r"[0-9０-９]|[一二三四五六七八九十百千]+年")
 _HOOK_QUOTED = re.compile(r"[『「][^』」]{1,30}[』」]")
+_HOOK_EXPLANATION = re.compile(
+    r"^(?:そうでなければ|なぜなら|つまり|だからこそ|そのため|その結果|それによって)"
+)
 WEIGHT_ONE_RANGES = (
     (0x0000, 0x10FF),
     (0x2000, 0x200D),
@@ -784,7 +789,9 @@ def _post_text_error(
     )
 
 
-def _extract_post_hook(title: str, description: str) -> str:
+def _extract_post_hook(
+    title: str, description: str, max_weight: Optional[int] = None
+) -> str:
     cleaned = strip_html(description)
     cleaned = re.sub(r"(?<![。！？!?])\n+", "。", cleaned).replace("\n", " ")
     cleaned = re.sub(r"\s+", " ", cleaned).strip()
@@ -805,6 +812,27 @@ def _extract_post_hook(title: str, description: str) -> str:
     if not pool:
         return ""
     pool = [part for part in pool if not _is_noise_sentence(part)] or pool
+    # Keep a claim and its explanation together. Taking either sentence alone
+    # can discard the episode's point or leave an unresolved reference.
+    contextual = []
+    for paragraph in strip_html(description).splitlines():
+        sentences = [
+            part.strip()
+            for part in re.findall(r"[^。！？!?]+[。！？!?]+|[^。！？!?]+$", paragraph)
+            if part.strip()
+        ]
+        for previous, current in zip(sentences, sentences[1:]):
+            if (
+                previous in pool
+                and current in pool
+                and _HOOK_EXPLANATION.match(current)
+            ):
+                contextual.append(previous + current)
+    pool = contextual + pool
+    if max_weight is not None:
+        fitting = [part for part in pool if weighted_length(part) <= max_weight]
+        if fitting:
+            pool = fitting
     return max(
         enumerate(pool),
         key=lambda indexed: (_hook_score(indexed[1]), -indexed[0]),
@@ -813,6 +841,11 @@ def _extract_post_hook(title: str, description: str) -> str:
 
 def _hook_score(sentence: str) -> int:
     score = 0
+    if any(
+        _HOOK_EXPLANATION.match(part.strip())
+        for part in re.split(r"(?<=[。！？!?])", sentence)[1:]
+    ):
+        score += 7
     if _HOOK_NUMBER.search(sentence):
         score += 3
     if _HOOK_QUOTED.search(sentence):
@@ -847,7 +880,10 @@ def _flatten_question_hook(sentence: str) -> str:
 
 def build_post_text(title: str, description: str, spotify_url: str, apple_url: str) -> str:
     shown_title = post_display_title(title)
-    hook = _extract_post_hook(title, description)
+    hook_budget = X_WEIGHT_LIMIT - weighted_length(
+        _compose_post_text("", shown_title, spotify_url, apple_url)
+    ) - weighted_length("\n")
+    hook = _extract_post_hook(title, description, max_weight=hook_budget)
     if not hook.strip():
         raise _post_text_error(
             "フック抽出失敗", shown_title, spotify_url, apple_url
@@ -883,12 +919,96 @@ def build_post_text(title: str, description: str, spotify_url: str, apple_url: s
 
 
 def build_episode_post(episode: dict) -> tuple[str, str, str]:
+    if not episode.get("title") or not strip_html(episode.get("description", "")):
+        raise RuntimeError("Episode data is incomplete; refusing to post.")
     spotify_url = xgd_shorten_url(lookup_spotify_episode_url(episode["rss_episode_url"]))
     apple_url = xgd_shorten_url(lookup_apple_episode_url(episode["title"]))
-    post_text = build_post_text(
-        episode["title"], episode["description"], spotify_url, apple_url
-    )
+    try:
+        post_text = build_post_text(
+            episode["title"], episode["description"], spotify_url, apple_url
+        )
+    except RuntimeError:
+        post_text = _compose_post_text(
+            "", post_display_title(episode["title"]), spotify_url, apple_url
+        )
+        if weighted_length(post_text) >= X_WEIGHT_LIMIT:
+            raise
+        print("Draft extraction failed; asking the reviewer to write copy from the description.")
     return post_text, spotify_url, apple_url
+
+
+def review_episode_post(
+    episode: dict, draft: str, spotify_url: str, apple_url: str, state: dict
+) -> str:
+    title = post_display_title(episode["title"])
+    context = {
+        "episode_title": episode["title"],
+        "description": strip_html(episode["description"]),
+        "title": title,
+        "spotify_url": spotify_url,
+        "apple_url": apple_url,
+        "hook_weight_budget": X_WEIGHT_LIMIT - weighted_length(
+            _compose_post_text("", title, spotify_url, apple_url)
+        ) - 1,
+    }
+
+    def compose(hook: str) -> str:
+        return _compose_post_text(hook, title, spotify_url, apple_url)
+
+    def validate(text: str) -> list[str]:
+        issues = []
+        lines = text.splitlines()
+        expected_links = f"Spotify: {spotify_url} / Apple: {apple_url}"
+        if (
+            len(lines) != 5 or lines[0] != title or lines[2] != expected_links
+            or lines[3] != "" or lines[4] != HASHTAG
+        ):
+            issues.append("タイトル・本文・聴取リンク・タグの投稿書式が不正です")
+        else:
+            hook = lines[1]
+            if not hook.strip() or "http" in hook or "#" in hook:
+                issues.append("本文が空、または余計なURL・タグが含まれています")
+            if not hook.rstrip('」』”"').endswith(("。", "！", "？", "!", "?")):
+                issues.append("本文の文末が完結していません")
+            if is_title_restatement(episode["title"], hook):
+                issues.append("本文がタイトルの繰り返しになっています")
+            if any(word in hook for word in BANNED_WORDS):
+                issues.append("本文に煽り語が含まれています")
+        if weighted_length(text) > X_WEIGHT_LIMIT:
+            issues.append("Xの重み付き文字数280を超えています")
+        return issues
+
+    digest = post_review.fingerprint(context, draft)
+    cached = state.get("post_review", {})
+    force = os.getenv("FORCE_POST_REVIEW", "").lower() in {"1", "true", "yes"}
+    if cached.get("fingerprint") == digest and not force:
+        if cached.get("status") == "approved" and isinstance(cached.get("text"), str):
+            reviewed = cached.get("attempts", [])
+            if (
+                reviewed and reviewed[-1].get("candidate") == cached["text"]
+                and not validate(cached["text"])
+                and not post_review.review_issues(
+                    reviewed[-1].get("review", {}), context["description"]
+                )
+            ):
+                print("Reusing approved post review.")
+                return cached["text"]
+        raise post_review.PostReviewError(
+            "この回の審査は保留済みです。再審査にはFORCE_POST_REVIEW=1を指定してください"
+        )
+    if not os.getenv("OPENAI_API_KEY", "").strip():
+        raise post_review.PostReviewError("OPENAI_API_KEYが未設定のため、投稿前審査を実行できません")
+    audit = {"guid": episode["guid"], "fingerprint": digest, "status": "held"}
+    state["post_review"] = audit
+    try:
+        text = post_review.review_and_rewrite(context, draft, compose, validate, audit)
+    except post_review.PostReviewError as exc:
+        audit["error"] = str(exc)
+        print("Post review held: " + json.dumps(audit, ensure_ascii=False))
+        raise
+    print(f"Post review approved after {len(audit['attempts'])} review(s).")
+    print("Post review audit: " + json.dumps(audit, ensure_ascii=False))
+    return text
 
 
 def main() -> int:
@@ -904,6 +1024,9 @@ def main() -> int:
             episodes = [latest_episode()]
         for index, episode in enumerate(episodes, start=1):
             post_text, spotify_url, apple_url = build_episode_post(episode)
+            post_text = review_episode_post(
+                episode, post_text, spotify_url, apple_url, state
+            )
             print(f"Episode {index}: {episode['title']}")
             print(f"Episode guid: {episode['guid']}")
             print(f"Spotify URL: {spotify_url}")
@@ -932,9 +1055,18 @@ def main() -> int:
     if not episode.get("title") or not episode.get("description"):
         raise RuntimeError("Episode data is incomplete; refusing to post.")
     print_description_warnings(episode["title"], episode["description"])
+    try:
+        post_text = review_episode_post(episode, post_text, spotify_url, apple_url, state)
+    finally:
+        # Persist approved/held reviews before calling X. Repeated schedule
+        # checks can reuse the verdict instead of paying for the same review.
+        save_state(state)
+    print(post_text)
     response = None
     for attempt in range(3):
         candidate_text = post_text if attempt == 0 else add_retry_marker(post_text, attempt)
+        if candidate_text != post_text:
+            raise post_review.PostReviewError("審査済みの本文が変更されたため投稿を止めました")
         try:
             response = post_to_x(candidate_text)
             if attempt > 0:
@@ -990,10 +1122,11 @@ if __name__ == "__main__":
         raise SystemExit(main())
     except Exception as exc:
         try:
-            state = load_state()
-            record_post_status(state, result="error", message=str(exc))
-            state["last_error"] = str(exc)
-            save_state(state)
+            if os.getenv("DRY_RUN", "").lower() not in {"1", "true", "yes"}:
+                state = load_state()
+                record_post_status(state, result="error", message=str(exc))
+                state["last_error"] = str(exc)
+                save_state(state)
         except Exception:
             pass
         print(f"ERROR: {exc}", file=sys.stderr)

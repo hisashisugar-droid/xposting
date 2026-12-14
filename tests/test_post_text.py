@@ -74,6 +74,52 @@ EPISODES = [
 
 
 class PostTextTests(unittest.TestCase):
+    def test_episode_294_keeps_claim_and_reason_instead_of_task_fragment(self):
+        description = (
+            "<p>AIに任せる仕事は、AI抜きでも自分でできますか？</p>"
+            "<p>企画書の文章を書く。情報をチャートにする。"
+            "ストーリーを組み立てる、など。"
+            "若いうちに試行錯誤して覚えていた仕事が、今はAIに頼めば形になってしまう。"
+            "でも、その過程を飛ばして、使いこなす側に回れるのかが気になります。</p>"
+            "<p>AIに任せる仕事こそ、自分でもできる力が必要ではないか。"
+            "そうでなければ、的確なディレクションも、仕上がりの良し悪しの判定もできない。"
+            "AIに頼る前に身につけておきたいスキルと、若手の育て方を考えます。</p>"
+        )
+        text = post.build_post_text(
+            "AIに丸投げする若手、どう育てる？ #294 #生成AIと人材育成",
+            description,
+            "https://open.spotify.com/episode/example",
+            "https://podcasts.apple.com/jp/podcast/id1630515609?i=example",
+        )
+
+        self.assertEqual(
+            text.splitlines()[1],
+            "AIに任せる仕事こそ、自分でもできる力が必要ではないか。"
+            "そうでなければ、的確なディレクションも、仕上がりの良し悪しの判定もできない。",
+        )
+        self.assertLessEqual(post.weighted_length(text), post.X_WEIGHT_LIMIT)
+
+    def test_explanation_pair_does_not_cross_paragraphs(self):
+        hook = post._extract_post_hook(
+            "仕事の教え方 #999",
+            "<p>企画書の文章を書く。</p><p>そのため、練習が必要です。</p>",
+        )
+        self.assertNotIn("。そのため", hook)
+
+    def test_prefers_complete_fitting_sentence_over_cutting_longer_candidate(self):
+        title = "仕事を任せるには？ #999"
+        description = (
+            "<p>「資料」を100枚作り直した経験から、" + "判断力を養うための練習を続け、" * 12
+            + "検証する。</p><p>自分で経験すれば、仕上がりの良し悪しを判断できる。</p>"
+        )
+        text = post.build_post_text(
+            title, description, "https://example.com/spotify", "https://example.com/apple"
+        )
+        self.assertEqual(
+            text.splitlines()[1], "自分で経験すれば、仕上がりの良し悪しを判断できる。"
+        )
+        self.assertLessEqual(post.weighted_length(text), post.X_WEIGHT_LIMIT)
+
     def test_fixed_four_element_format(self):
         title = (
             "優れた広告ほどなぜ心が冷めるのか!? "
@@ -506,6 +552,7 @@ class PostTextTests(unittest.TestCase):
                 ),
             ),
             patch.object(post, "lint_description", return_value=[]) as lint,
+            patch.object(post, "review_episode_post", return_value="投稿文"),
             patch.object(post, "post_to_x", return_value={"data": {"id": "1"}}),
             patch.object(post, "save_state"),
             patch("builtins.print"),
