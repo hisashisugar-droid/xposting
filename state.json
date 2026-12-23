@@ -11,6 +11,7 @@
     "1cd72bfc-3e82-46ad-aa8e-4a35e05a3230",
     "1f39a8c5-97a3-43f7-ac5c-f67fcf12eee1",
     "20065a72-5ba2-484c-8a7a-848ce9214306",
+    "20dc095f-3822-4493-aa81-89471d07f06b",
     "2804b488-bbe3-4454-b39a-4d48fc0c9ec2",
     "2b6e487a-9d1a-4ed6-a1bf-30821ec4ab2c",
     "3a391c18-a0d5-4778-9f2e-839e1fb20f79",
@@ -71,19 +72,12 @@
     "fd69f010-2f60-4f14-891b-12f75279d42a"
   ],
   "last_post": {
-    "guid": "164d5f53-cdad-4afe-a6b4-0e31eb518b64",
-    "title": "高い買い物は自己成長の証？ #296 #トリートノミクス",
-    "pub_date": "Sun, 20 Dec 2026 21:30:00 GMT",
-    "tweet_id": "2134819482514391505"
+    "guid": "20dc095f-3822-4493-aa81-89471d07f06b",
+    "title": "マクドナルドのロゴの由来は頭文字じゃない？ #297 #ロゴマーク",
+    "pub_date": "Tue, 22 Dec 2026 21:30:00 GMT",
+    "tweet_id": "2135559665589096581"
   },
   "post_history": [
-    {
-      "guid": "ac261b2b-9309-449c-abbf-ff2e4eaa3aa5",
-      "title": "代理店vs事業会社。マーケターの違いを徹底比較 #273",
-      "pub_date": "Sun, 04 Oct 2026 21:30:00 GMT",
-      "result": "posted",
-      "tweet_id": "2107121218872881552"
-    },
     {
       "guid": "a4c89fce-06a3-4095-85ca-1c676a809862",
       "title": "買えば買うほど退屈になる！消費社会が隠した本当の贅沢とは？ #274",
@@ -253,84 +247,56 @@
       "pub_date": "Sun, 20 Dec 2026 21:30:00 GMT",
       "result": "posted",
       "tweet_id": "2134819482514391505"
+    },
+    {
+      "guid": "20dc095f-3822-4493-aa81-89471d07f06b",
+      "title": "マクドナルドのロゴの由来は頭文字じゃない？ #297 #ロゴマーク",
+      "pub_date": "Tue, 22 Dec 2026 21:30:00 GMT",
+      "result": "posted",
+      "tweet_id": "2135559665589096581"
     }
   ],
   "post_review": {
-    "guid": "164d5f53-cdad-4afe-a6b4-0e31eb518b64",
-    "fingerprint": "726ef11e6900d4e374e817200c2d9d435014c5b9955e1397d95c35b3e15219e9",
+    "guid": "20dc095f-3822-4493-aa81-89471d07f06b",
+    "fingerprint": "165d3c1406f9f5dd0f131ce5555920b0397ed4e243c0cc850a68d60b94fd7f2b",
     "status": "approved",
     "model": "gpt-5.4-mini",
     "attempts": [
       {
-        "candidate": "高い買い物は自己成長の証？\n「トリートノミクス」というバズワードを手がかりに、買い物で確かめたいものの変化を考えます。\nSpotify: https://podcasters.spotify.com/pod/show/ningenradio/episodes/296-e3ujldv / Apple: https://podcasts.apple.com/jp/podcast/id1630515609?i=1000808566115\n\n#ニンゲン広告社",
+        "candidate": "マクドナルドのロゴの由来は頭文字じゃない？\n企業ロゴの話・後編は、その「当たり前」をひっくり返すところから。\nSpotify: https://podcasters.spotify.com/pod/show/ningenradio/episodes/297-e3ujlk9 / Apple: https://podcasts.apple.com/jp/podcast/id1630515609?i=1000808937773\n\n#ニンゲン広告社",
         "review": {
           "checks": {
             "natural": {
               "passed": true,
-              "reason": "文として自然で、途中で切れた表現もありません。「〜を考えます」も本文内で完結しています。"
+              "reason": "文は途中で切れておらず、紹介文として自然に読めます。"
             },
             "specific": {
               "passed": true,
-              "reason": "「トリートノミクス」というバズワードを手がかりに、買い物で確かめたいものの変化という、この回固有の論点があります。"
-            },
-            "listening_reason": {
-              "passed": false,
-              "reason": "『買い物で確かめたいものの変化』は示していますが、どんな身近な悩みや意外な対立がある回なのかまでは伝わらず、聴く引きは弱いです。"
-            },
-            "faithful": {
-              "passed": true,
-              "reason": "概要にある『トリートノミクス』と『買い物で確かめたいものの変化』の範囲に収まっており、未記載の事例や断定を足していません。"
-            },
-            "link_flow": {
-              "passed": true,
-              "reason": "本文で述べたテーマの直後にSpotifyとAppleのリンクが続き、続きはその回で聴けると自然につながっています。"
-            }
-          },
-          "source_evidence": [
-            "「トリートノミクス」というバズワードを手がかりに、買い物で確かめたいものの変化を考えます。",
-            "何を買うかだけでなく、それを買っている自分をどう感じたいのか。",
-            "ちょっといい買い物には複雑な心理があるようです。"
-          ],
-          "listener_interest": "高い買い物やちょっといい買い物が、何を買うか以上に「自分をどう感じたいか」と結びつく点。"
-        },
-        "issues": [
-          "listening_reason: 『買い物で確かめたいものの変化』は示していますが、どんな身近な悩みや意外な対立がある回なのかまでは伝わらず、聴く引きは弱いです。"
-        ]
-      },
-      {
-        "candidate": "高い買い物は自己成長の証？\n少し高いコーヒーやコンビニスイーツが、ただの出費ではなく“ご褒美”になるのはなぜか。トリートノミクスを手がかりに、買い物で確かめたいものの変化を考えます。\nSpotify: https://podcasters.spotify.com/pod/show/ningenradio/episodes/296-e3ujldv / Apple: https://podcasts.apple.com/jp/podcast/id1630515609?i=1000808566115\n\n#ニンゲン広告社",
-        "review": {
-          "checks": {
-            "natural": {
-              "passed": true,
-              "reason": "文が途中で切れず、タイトル行→本文→リンク行→タグの流れも自然です。"
-            },
-            "specific": {
-              "passed": true,
-              "reason": "『少し高いコーヒーやコンビニスイーツ』『トリートノミクス』『買い物で確かめたいものの変化』があり、この回ならではの具体性があります。"
+              "reason": "「企業ロゴの話・後編」「その『当たり前』をひっくり返すところから」があり、回の個別テーマが示されています。"
             },
             "listening_reason": {
               "passed": true,
-              "reason": "日常の少し高い買い物がなぜ『ご褒美』になるのか、という身近な引っかかりがあり、続きを聴きたくなります。"
+              "reason": "「当たり前」をひっくり返す由来の話に加え、ロゴが価値を帯びる不思議まで聞けそうで、続きを聴く動機があります。"
             },
             "faithful": {
               "passed": true,
-              "reason": "概要にある『少し高いコーヒーやコンビニスイーツ』『トリートノミクス』『買い物で確かめたいものの変化』の範囲に収まっており、未記載の事実は足していません。"
+              "reason": "概要にある「企業ロゴの話・後編は、その『当たり前』をひっくり返すところから。」の範囲に収まっており、未記載の事実は足していません。"
             },
             "link_flow": {
               "passed": true,
-              "reason": "本文で触れた話題の直後にSpotify/Appleリンクが置かれており、聴ける内容を自然につなげています。"
+              "reason": "紹介した内容の直後にSpotify/Appleのリンクがあり、本文と聴取先が自然につながっています。"
             }
           },
           "source_evidence": [
-            "少し高いコーヒーやコンビニスイーツ。",
-            "「トリートノミクス」というバズワードを手がかりに、買い物で確かめたいものの変化を考えます。"
+            "企業ロゴの話・後編は、その「当たり前」をひっくり返すところから。",
+            "小さな図形が、ただの目印を超えて価値を帯びていく不思議もたどります。",
+            "ロゴを作るときに大切にしたいことも整理します！"
           ],
-          "listener_interest": "高い買い物が自己成長やご褒美感と結びつく感覚の変化"
+          "listener_interest": "ロゴの由来の思い込みがどう崩れるのか、そして小さな図形が価値を持つ理由。"
         },
         "issues": []
       }
     ],
-    "text": "高い買い物は自己成長の証？\n少し高いコーヒーやコンビニスイーツが、ただの出費ではなく“ご褒美”になるのはなぜか。トリートノミクスを手がかりに、買い物で確かめたいものの変化を考えます。\nSpotify: https://podcasters.spotify.com/pod/show/ningenradio/episodes/296-e3ujldv / Apple: https://podcasts.apple.com/jp/podcast/id1630515609?i=1000808566115\n\n#ニンゲン広告社"
+    "text": "マクドナルドのロゴの由来は頭文字じゃない？\n企業ロゴの話・後編は、その「当たり前」をひっくり返すところから。\nSpotify: https://podcasters.spotify.com/pod/show/ningenradio/episodes/297-e3ujlk9 / Apple: https://podcasts.apple.com/jp/podcast/id1630515609?i=1000808937773\n\n#ニンゲン広告社"
   }
 }
